@@ -1,210 +1,91 @@
 # Virtual Memory Simulator
 
-A Java-based console application that simulates virtual memory management and demonstrates how different page replacement algorithms work.
+![Java](https://img.shields.io/badge/Java-14%2B-orange) ![Interface](https://img.shields.io/badge/Interface-Console-blue)
 
-The project focuses on **Demand Paging** and **Page Replacement Algorithms**, allowing users to simulate memory access patterns and analyze the performance of different replacement strategies.
+A Java console app that shows, reference by reference, how **FIFO**, **LRU** and **Optimal** page replacement behave under demand paging.
 
 ## Features
 
-- Simulate page references using a configurable reference string.
-- Specify the number of available memory frames.
-- Implement multiple page replacement algorithms:
-  - FIFO (First-In, First-Out)
-  - LRU (Least Recently Used)
-  - Optimal Page Replacement
-- Track Page Hits and Page Faults.
-- Calculate Hit Ratio and Fault Ratio.
-- Display the memory state after each page reference.
-- Run multiple simulations without restarting the application.
+- Three page replacement algorithms: FIFO, LRU and Optimal
+- Custom reference string and number of frames
+- Frame contents and Hit/Fault status after every reference
+- Summary with page hits, page faults, hit ratio and fault ratio
+- Multiple runs in one session
+- No external dependencies
+
+## Quick Start
+
+Requires **JDK 14 or later**.
+
+```bash
+git clone https://github.com/MohamedAyser1/Virtual-Memory-Simulator.git
+cd Virtual-Memory-Simulator
+javac -d out -sourcepath src src/Main.java
+java -cp out Main
+```
+
+## Example
+
+Input: reference string `7 0 1 2 0 3 0 4 2 3 0 3 2`, **3 frames**, FIFO.
+
+```text
+Algorithm: FIFO Algorithm
+
+Reference   Frames      Result
+7           [7]         Fault
+0           [7, 0]      Fault
+1           [7, 0, 1]   Fault
+2           [0, 1, 2]   Fault
+0           [0, 1, 2]   Hit
+3           [1, 2, 3]   Fault
+0           [2, 3, 0]   Fault
+4           [3, 0, 4]   Fault
+2           [0, 4, 2]   Fault
+3           [4, 2, 3]   Fault
+0           [2, 3, 0]   Fault
+3           [2, 3, 0]   Hit
+2           [2, 3, 0]   Hit
+
+========== Simulation Results ==========
+Total References: 13
+Page Hits: 3
+Page Faults: 10
+Hit Ratio: 23.08%
+Fault Ratio: 76.92%
+```
+
+## Algorithm Comparison
+
+Same input and frame count:
+
+| Algorithm | Evicts the page that... | Hits | Faults | Hit Ratio |
+|---|---|:-:|:-:|:-:|
+| FIFO | was loaded first | 3 | 10 | 23.08% |
+| LRU | was used least recently | 4 | 9 | 30.77% |
+| Optimal | is needed farthest in the future | 6 | 7 | 46.15% |
+
+Optimal needs to know future references, so it serves as a theoretical benchmark rather than a practical policy.
 
 ## Project Structure
 
 ```text
-VirtualMemorySimulator/
-│
-├── src/
-│   ├── Main.java
-│   │
-│   ├── algorithms/
-│   │   ├── PageReplacement.java
-│   │   ├── FIFO.java
-│   │   ├── LRU.java
-│   │   └── Optimal.java
-│   │
-│   ├── models/
-│   │   ├── SimulationStep.java
-│   │   └── SimulationResult.java
-│   │
-│   └── services/
-│       ├── MemorySimulator.java
-│       └── ConsolePrinter.java
-│
-└── README.md
+src/
+├── Main.java                  # Menu and user input
+├── algorithms/
+│   ├── PageReplacement.java   # Common interface
+│   ├── FIFO.java
+│   ├── LRU.java
+│   └── Optimal.java
+├── models/
+│   ├── SimulationStep.java    # State after one reference
+│   └── SimulationResult.java  # Totals and ratios
+└── services/
+    ├── MemorySimulator.java   # Simulation engine
+    ├── ConsolePrinter.java    # Output formatting
+    └── ThrashingDetector.java # Placeholder (not implemented yet)
 ```
 
-## Implemented Algorithms
+## Adding an Algorithm
 
-### 1. FIFO (First-In, First-Out)
-
-Replaces the page that has been in memory for the longest time.
-
-The algorithm uses the page loading time to determine which page should be removed.
-
-### 2. LRU (Least Recently Used)
-
-Replaces the page that has not been accessed for the longest period of time.
-
-The algorithm tracks the last access time of each page.
-
-### 3. Optimal Page Replacement
-
-Replaces the page whose next use is farthest in the future.
-
-If a page will never be referenced again, it is selected as a replacement candidate.
-
-Optimal provides a theoretical benchmark for comparing the performance of other page replacement algorithms.
-
-## Getting Started
-
-### Prerequisites
-
-- Java Development Kit (JDK 21 or later recommended).
-- Any Java IDE or a terminal with Java compiler support.
-
-### Running the Application
-
-1. Clone the repository:
-
-```bash
-git clone <repository-url>
-```
-
-2. Navigate to the project directory:
-
-```bash
-cd VirtualMemorySimulator
-```
-
-3. Compile the source files:
-
-```bash
-javac -d out src/Main.java src/algorithms/*.java src/models/*.java src/services/*.java
-```
-
-4. Run the application:
-
-```bash
-java -cp out Main
-```
-
-## How to Use
-
-When the application starts, the main menu appears:
-
-```text
-========== Virtual Memory Simulator ==========
-1. Run Simulation
-2. Exit
-```
-
-Select **Run Simulation** to start a new simulation.
-
-You will be asked to provide:
-
-1. **Reference String:** A sequence of page numbers separated by spaces.
-2. **Number of Frames:** The number of available physical memory frames.
-3. **Page Replacement Algorithm:** Choose FIFO, LRU, or Optimal.
-
-### Example Input
-
-```text
-Reference String:
-7 0 1 2 0 3 0 4 2 3 0 3 2
-
-Number of Frames:
-3
-
-Algorithm:
-1. FIFO
-```
-
-### Example Output
-
-```text
-Algorithm: FIFO
-
-Reference       Frames          Result
-7               [7]             Fault
-0               [7, 0]          Fault
-1               [7, 0, 1]       Fault
-2               [0, 1, 2]       Fault
-0               [0, 1, 2]       Hit
-
-========== Simulation Results ==========
-Total References: 13
-Page Hits: ...
-Page Faults: ...
-Hit Ratio: ...
-Fault Ratio: ...
-```
-
-*Note: The output above illustrates the format; actual statistics depend on the selected algorithm and input.*
-
-## Performance Metrics
-
-The simulator calculates the following metrics:
-
-**Page Hits:** Number of references to pages already loaded in memory.
-
-**Page Faults:** Number of references to pages that are not currently loaded in memory.
-
-**Hit Ratio:**
-
-```text
-Hit Ratio = (Page Hits / Total References) * 100
-```
-
-**Fault Ratio:**
-
-```text
-Fault Ratio = (Page Faults / Total References) * 100
-```
-
-## Design Overview
-
-The project follows a modular design that separates algorithm logic, simulation management, data models, and output presentation.
-
-| Component | Responsibility |
-|---|---|
-| `PageReplacement` | Defines the common interface for page replacement algorithms. |
-| `FIFO`, `LRU`, `Optimal` | Implement individual page replacement strategies. |
-| `MemorySimulator` | Manages memory frames and executes the simulation. |
-| `SimulationStep` | Stores the memory state and result of each reference. |
-| `SimulationResult` | Stores the final simulation statistics and steps. |
-| `ConsolePrinter` | Displays simulation results in the console. |
-| `Main` | Handles user interaction and application flow. |
-
-## Learning Objectives
-
-This project demonstrates practical concepts from Operating Systems, including:
-
-- Virtual Memory Management.
-- Demand Paging.
-- Page Hits and Page Faults.
-- Page Replacement Strategies.
-- Memory Frame Management.
-- Performance Evaluation and Algorithm Comparison.
-
-## Future Improvements
-
-Potential extensions include:
-
-- Adding more page replacement algorithms.
-- Comparing multiple algorithms using the same reference string.
-- Implementing Thrashing Detection.
-- Improving input validation and error handling.
-- Exporting simulation results to CSV.
-
-## License
-
-This project is intended for educational purposes.
+1. Implement `PageReplacement` (`getName` and `selectVictim`).
+2. Add it to the menu in `Main.selectAlgorithm()`.
